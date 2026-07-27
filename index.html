@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Window — checking a $424,734 Polymarket claim</title>
+<meta name="description" content="A crypto post said a Polymarket account made $424,734 in a month. Every number is real. The story is not.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101320'/%3E%3Cpath d='M3 22 L9 17 L13 24 L19 8 L24 14 L29 11' fill='none' stroke='%236FD3A6' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3Crect x='14' y='4' width='11' height='24' fill='none' stroke='%23D9A441' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pit:#101320; --paper:#171B29; --raised:#1E2333; --rule:#2C3345;
+  --bone:#E8E6DE; --dim:#8E95A8; --faint:#606982;
+  --premium:#6FD3A6;   /* true / money in */
+  --claim:#F0603A;     /* false / money out */
+  --brass:#D9A441;     /* the measuring window */
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+  --body:'Public Sans',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --wrap:1080px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--pit);color:var(--bone);
+  font-family:var(--body);font-size:17px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--rule)}
+section:first-of-type{border-top:0}
+
+/* ---------- masthead ---------- */
+.mast{padding:64px 0 56px}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--brass);margin:0 0 28px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+}
+.eyebrow span:not(.tick){color:var(--faint)}
+.tick{width:26px;height:1px;background:var(--brass);display:inline-block}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(3rem,10.5vw,7.4rem);line-height:.92;letter-spacing:-.035em;
+  margin:0 0 26px;font-variation-settings:'opsz' 96;
+}
+h1 em{font-style:normal;color:var(--brass)}
+.standfirst{
+  font-size:clamp(1.12rem,2.4vw,1.42rem);line-height:1.5;color:var(--dim);
+  max-width:40ch;margin:0 0 34px;
+}
+.standfirst b{color:var(--bone);font-weight:600}
+.stampline{
+  font-family:var(--mono);font-size:12.5px;color:var(--faint);
+  border-top:1px solid var(--rule);padding-top:16px;
+  display:flex;gap:10px 26px;flex-wrap:wrap;
+}
+.stampline b{color:var(--dim);font-weight:500}
+
+/* ---------- verdict ---------- */
+.verdict{
+  background:var(--paper);border:1px solid var(--rule);border-left:3px solid var(--premium);
+  padding:30px 32px;margin:0;
+}
+.verdict p{margin:0 0 14px;font-size:1.08rem}
+.verdict p:last-child{margin:0}
+.verdict strong{color:var(--premium)}
+.verdict .no{color:var(--claim)}
+
+/* ---------- section heads ---------- */
+.shead{margin:0 0 8px;font-family:var(--display);font-weight:700;
+  font-size:clamp(1.75rem,4vw,2.7rem);letter-spacing:-.025em;line-height:1.05}
+.sub{color:var(--dim);margin:0 0 38px;max-width:62ch;font-size:1.04rem}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);margin:0 0 14px}
+
+/* ---------- SIGNATURE: the window ---------- */
+.rig{background:var(--paper);border:1px solid var(--rule);padding:26px 24px 20px}
+.readout{display:flex;flex-wrap:wrap;gap:26px 44px;align-items:flex-end;margin:0 0 24px}
+.big{font-family:var(--mono);font-weight:600;font-size:clamp(2.4rem,7.5vw,4rem);
+  line-height:1;letter-spacing:-.03em;color:var(--brass);font-variant-numeric:tabular-nums}
+.big.pos{color:var(--premium)} .big.neg{color:var(--claim)}
+.readout .lab{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);display:block;margin:0 0 10px}
+.readout .side{font-family:var(--mono);font-size:1.28rem;color:var(--bone);
+  font-variant-numeric:tabular-nums}
+.readout .side small{display:block;font-family:var(--body);font-size:.8rem;
+  letter-spacing:0;text-transform:none;color:var(--faint);margin-top:5px}
+#chart{width:100%;height:300px;display:block;touch-action:none;cursor:grab}
+#chart:active{cursor:grabbing}
+#chart:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--faint);
+  margin:14px 0 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.presets button{
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;
+  background:transparent;color:var(--dim);border:1px solid var(--rule);
+  padding:10px 15px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;
+}
+.presets button:hover{border-color:var(--brass);color:var(--bone)}
+.presets button[aria-pressed="true"]{border-color:var(--brass);color:var(--pit);background:var(--brass)}
+.presets button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.punch{
+  margin:30px 0 0;padding:22px 24px;background:var(--raised);
+  border-left:3px solid var(--brass);font-size:1.06rem;
+}
+.punch b{color:var(--brass)}
+
+/* ---------- claims ledger ---------- */
+.claim-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--rule);margin:0 0 -1px;background:var(--paper);
+}
+.claim-row>div{padding:24px 26px}
+.claim-row .said{border-right:1px solid var(--rule)}
+.claim-row .tag{font-family:var(--mono);font-size:11px;letter-spacing:.15em;
+  text-transform:uppercase;margin:0 0 12px}
+.said .tag{color:var(--faint)}
+.found .tag{color:var(--premium)}
+.said p{margin:0;color:var(--dim);font-style:italic}
+.found p{margin:0}
+.found .num{font-family:var(--mono);color:var(--bone);font-weight:600}
+.verdict-chip{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;padding:4px 9px;margin:14px 0 0;
+  border:1px solid var(--claim);color:var(--claim);
+}
+.verdict-chip.ok{border-color:var(--premium);color:var(--premium)}
+
+/* ---------- plain cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule)}
+.cards article{background:var(--paper);padding:26px 24px}
+.cards h3{font-family:var(--display);font-weight:700;font-size:1.2rem;
+  margin:0 0 10px;letter-spacing:-.01em}
+.cards p{margin:0;color:var(--dim);font-size:.98rem}
+
+/* ---------- risk ladder ---------- */
+.ladder{border:1px solid var(--rule);background:var(--paper)}
+.rung{display:grid;grid-template-columns:120px 1fr 140px;gap:18px;align-items:center;
+  padding:13px 22px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:13px}
+.rung:last-child{border-bottom:0}
+.rung .drop{color:var(--claim);font-weight:600}
+.rung .bar{height:9px;background:var(--raised);position:relative;overflow:hidden}
+.rung .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--claim),#8E3520)}
+.rung .amt{text-align:right;color:var(--bone);font-variant-numeric:tabular-nums}
+.rung.head{color:var(--faint);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.rung.head .amt{color:var(--faint)}
+
+/* ---------- us ---------- */
+.us{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin:0 0 34px}
+.us div{background:var(--paper);padding:24px}
+.us .n{font-family:var(--mono);font-size:1.9rem;font-weight:600;letter-spacing:-.02em;
+  display:block;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.us .n.bad{color:var(--claim)} .us .n.good{color:var(--premium)} .us .n.neu{color:var(--brass)}
+.us p{margin:0;color:var(--dim);font-size:.95rem}
+.us .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);display:block;margin:0 0 12px}
+
+ul.plain{margin:0;padding:0 0 0 20px;color:var(--dim)}
+ul.plain li{margin:0 0 12px}
+ul.plain b{color:var(--bone);font-weight:600}
+p.body{max-width:66ch;color:var(--dim)}
+p.body b{color:var(--bone);font-weight:600}
+
+footer{border-top:1px solid var(--rule);padding:44px 0 72px;
+  font-family:var(--mono);font-size:12px;color:var(--faint);line-height:1.9}
+footer b{color:var(--dim);font-weight:500}
+footer a{color:var(--dim)}
+
+@media(max-width:720px){
+  section{padding:52px 0}
+  .claim-row{grid-template-columns:1fr}
+  .claim-row .said{border-right:0;border-bottom:1px solid var(--rule)}
+  .rung{grid-template-columns:88px 1fr;gap:12px;font-size:12px}
+  .rung .amt{grid-column:2;text-align:left;margin-top:-6px}
+  .rung.head{display:none}
+  .rig{padding:20px 16px 16px}
+  .readout{gap:20px 28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow"><span class="tick"></span> Polymarket · teardown <span>/</span> <span>27 July 2026</span></p>
+  <h1>The<br>window<em>.</em></h1>
+  <p class="standfirst">A crypto account posted that a Polymarket trader made <b>$424,734 in a month on safe bets</b>. We checked every number against the blockchain. They're all real — and the story is still wrong.</p>
+  <p class="stampline">
+    <span><b>Source:</b> @ridark_eth, 15:29 UTC</span>
+    <span><b>Account:</b> JnStTrdrBnusFnd</span>
+    <span><b>Wallet:</b> 0x1465b7…7072</span>
+  </p>
+</header>
+
+<section style="border-top:0;padding-top:0">
+  <div class="verdict">
+    <p><strong>What's true:</strong> the account exists, holds about <b>$3.2M</b> of open bets, and the four trades the post names match the blockchain to the cent. This is not a fake screenshot.</p>
+    <p><strong>What's wrong:</strong> the trader's <span class="no">whole-life profit is $264,697</span> — <em>less</em> than the $424,734 the post advertises for one month. That's only possible because the month was measured starting from a hole: 30 days ago this account was <span class="no">down $148,775</span>.</p>
+    <p><strong>And it's mostly not money yet.</strong> Across 67 finished bets he has actually banked <span class="no">$27,896</span>. The rest is today's price tag on bets that don't finish until New Year's Eve. His single worst loss was <b>3.4× bigger</b> than everything he has truly cleared.</p>
+    <p><strong>The move to copy — if any:</strong> not sniping. It's <b>selling crash insurance in tiny slices and sitting on it for months</b>, with millions in cash and the nerve to be $216,000 underwater. Two of the five worst days in this account's life happened in the 48 hours before the post went up.</p>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">The signature</p>
+  <h2 class="shead">Drag the window.</h2>
+  <p class="sub">This is the account's real money-made-or-lost line, every day since it opened — 141 days, pulled straight from Polymarket. The gold box is a 30-day window. Move it, and the headline changes. Nothing about the trader changes.</p>
+
+  <div class="rig">
+    <div class="readout">
+      <div>
+        <span class="lab">Profit inside the window</span>
+        <span class="big" id="win-val">$0</span>
+      </div>
+      <div>
+        <span class="lab">Window</span>
+        <span class="side" id="win-range">—</span>
+      </div>
+      <div>
+        <span class="lab">Whole life, all 141 days</span>
+        <span class="side">+$264,697<small>the window can't change this</small></span>
+      </div>
+    </div>
+
+    <canvas id="chart" tabindex="0" role="img"
+      aria-label="Daily running profit for the account from 10 March to 27 July 2026, with a draggable 30-day measuring window. Use left and right arrow keys to move the window."></canvas>
+
+    <p class="hint"><span>← drag the gold box, or use arrow keys →</span><span id="hint-zero">dotted line = break even</span></p>
+
+    <div class="presets">
+      <button type="button" data-start="110" aria-pressed="true">Where the post measured</button>
+      <button type="button" data-start="105">Best month you could claim</button>
+      <button type="button" data-start="63">Worst month you could claim</button>
+    </div>
+  </div>
+
+  <p class="punch">Same trader. Same real data. Depending only on where you start counting, this account "made <b>$427,386 in a month</b>" or "lost <b>$339,877 in a month</b>". The post picked a window that starts at the bottom of a crash — so the climb out of the hole gets counted as profit.</p>
+</section>
+
+<section>
+  <p class="kicker">Four claims, checked against the chain</p>
+  <h2 class="shead">What was said vs what happened</h2>
+  <p class="sub">Left is the post. Right is what Polymarket's own public record shows for this wallet.</p>
+
+  <div class="claim-row">
+    <div class="said">
+      <p class="tag">The post said</p>
+      <p>"Total Profit: $424,734.40 (Past Month)" — presented as the money this strategy makes.</p>
+    </div>
+    <div class="found">
+      <p class="tag">The chain says</p>
+      <p>Real, but it's a window trick. Running profit went from <span class="num">−$148,775</span> on 28 June to <span class="num">+$264,697</span> on 27 July. The gain is <span class="num">$413,472</span> — and <span class="num">$148,775</span> of it is just getting back to zero.</p>
+      <span class="verdict-chip">Misleading</span>
+    </div>
+  </div>
+
+  <div class="claim-row">
+    <div class="said">
+      <p class="tag">The post said</p>
+      <p>"Making only 87 predictions, every single move is backed by massive capital… unlike high-frequency scripts executing thousands of micro-bets."</p>
+    </div>
+    <div class="found">
+      <p class="tag">The chain says</p>
+      <p>The 87 is honest — there really are 87 markets. But each was assembled from hundreds of dribbled orders: <span class="num">4,937 separate buys</span>, the middle one <span class="num">$49.00</span>, <span class="num">61%</span> under $100, one market alone taking <span class="num">768</span> of them. Averaging 50 orders a day. That is exactly the micro-bet script the post says it isn't.</p>
+      <span class="verdict-chip">False</span>
+    </div>
+  </div>
+
+  <div class="claim-row">
+    <div class="said">
+      <p class="tag">The post said</p>
+      <p>"They lock in probabilities ranging from 90¢ to 99¢ with heavy position sizes."</p>
+    </div>
+    <div class="found">
+      <p class="tag">The chain says</p>
+      <p>True of the four finished trades it shows — and false of the book he's actually holding. Of 20 open bets, <span class="num">18</span> were bought under 90¢ (<span class="num">97%</span> of the money), at an average of <span class="num">72¢</span>. His 5th-biggest, <span class="num">$276,869</span> on Bitcoin not reaching $55,000, now trades at exactly <span class="num">50¢</span> — a coin flip. The post shows the settled winners, not the open risk.</p>
+      <span class="verdict-chip">Cherry-picked</span>
+    </div>
+  </div>
+
+  <div class="claim-row">
+    <div class="said">
+      <p class="tag">The post said</p>
+      <p>Four named winning trades, with exact dollar amounts.</p>
+    </div>
+    <div class="found">
+      <p class="tag">The chain says</p>
+      <p>All four match to the cent. But each was built from many small buys — the $48,800 Bitcoin one took <span class="num">114 separate fills</span>, not one bold click.</p>
+      <span class="verdict-chip ok">True</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">In plain words</p>
+  <h2 class="shead">What this trader actually does</h2>
+  <p class="sub">Strip the language out of the post and the strategy is simple, old, and hard.</p>
+
+  <div class="cards">
+    <article>
+      <h3>Sells crash insurance</h3>
+      <p>19 of his 20 open bets say "Bitcoin or Ethereum will <em>not</em> fall to this price." He's paid a small premium for promising to cover a crash. Most months the crash doesn't come and he keeps the premium.</p>
+    </article>
+    <article>
+      <h3>Buys in tiny slices</h3>
+      <p>4,937 small orders, mostly left sitting on the board rather than taken at market. Polymarket pays a small bonus for leaving offers up — this wallet has collected about <b>$8,067</b> in those bonuses, plus <b>$6,447</b> of interest on its idle cash.</p>
+    </article>
+    <article>
+      <h3>Waits months, not minutes</h3>
+      <p>17 of the 20 open bets don't settle until <b>31 December 2026</b>. That's 91% of the money locked up for five more months. There is nothing fast about this.</p>
+    </article>
+    <article>
+      <h3>Needs millions to matter</h3>
+      <p>He has <b>$2.98M</b> of his own cash committed to be up about 9% on paper. The same behaviour run with $200 earns pocket change — these are small percentages of a very large pile.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">The part the post leaves out</p>
+  <h2 class="shead">He wins 92% of the time and it nearly doesn't matter</h2>
+  <p class="sub">Of 67 finished markets, 62 made money and 5 lost. Those 67 bets cleared <b>$27,896</b> between them. But one single loss — betting Ethereum wouldn't fall to $2,000 in May — cost <b>$96,221</b> and paid back nothing. That one bad bet is <b>3.4× everything the other 66 netted</b>. This is what selling insurance looks like: many small wins, then one very bad day.</p>
+
+  <p class="body" style="margin:0 0 26px"><b>What's still on the table.</b> Below is every open "won't fall this far" bet, and how far Bitcoin or Ethereum would have to drop before it's wiped out completely. Anything at or past that line goes to zero — not down a bit, to <em>zero</em>.</p>
+
+  <div class="ladder">
+    <div class="rung head"><span>Needs a fall of</span><span>How far that is</span><span class="amt">Money at risk</span></div>
+    <div class="rung"><span class="drop">−11%</span><span class="bar"><i style="width:11%"></i></span><span class="amt">$175,085</span></div>
+    <div class="rung"><span class="drop">−15%</span><span class="bar"><i style="width:15%"></i></span><span class="amt">$381,055</span></div>
+    <div class="rung"><span class="drop">−19%</span><span class="bar"><i style="width:19%"></i></span><span class="amt">$9,975</span></div>
+    <div class="rung"><span class="drop">−23%</span><span class="bar"><i style="width:23%"></i></span><span class="amt">$723,205</span></div>
+    <div class="rung"><span class="drop">−31%</span><span class="bar"><i style="width:31%"></i></span><span class="amt">$269,760</span></div>
+    <div class="rung"><span class="drop">−36%</span><span class="bar"><i style="width:36%"></i></span><span class="amt">$268,098</span></div>
+    <div class="rung"><span class="drop">−38%</span><span class="bar"><i style="width:38%"></i></span><span class="amt">$144,801</span></div>
+    <div class="rung"><span class="drop">−46%</span><span class="bar"><i style="width:46%"></i></span><span class="amt">$166,868</span></div>
+    <div class="rung"><span class="drop">−49%</span><span class="bar"><i style="width:49%"></i></span><span class="amt">$572,829</span></div>
+    <div class="rung"><span class="drop">−54%</span><span class="bar"><i style="width:54%"></i></span><span class="amt">$47,922</span></div>
+    <div class="rung"><span class="drop">−59%</span><span class="bar"><i style="width:59%"></i></span><span class="amt">$344,607</span></div>
+  </div>
+
+  <p class="body" style="margin:26px 0 0">A 23% fall in Bitcoin and Ethereum — which has happened repeatedly in every crypto cycle — takes out <b>$723,205</b> in one go. And <b>84% of the headline profit has not been cashed in</b>; it's today's price tag on bets that don't finish until New Year's Eve. Money actually in hand: <b>$27,896</b> from finished bets, plus about <b>$17,055</b> of bonuses and interest.</p>
+</section>
+
+<section>
+  <p class="kicker">Back to our own work</p>
+  <h2 class="shead">What this changes for us</h2>
+  <p class="sub">Three things came out of this that matter more than the post itself.</p>
+
+  <div class="us">
+    <div>
+      <span class="lab">Our copy-the-winners test</span>
+      <span class="n bad">−5.5%</span>
+      <p>Our own live test finished collecting while this was being written: <b>3,048 settled bets</b>, and every price range lost money. Following smart traders into their bets does not pay after costs. That question is now answered — it's a no.</p>
+    </div>
+    <div>
+      <span class="lab">The band we had hope for</span>
+      <span class="n bad">−4.5%</span>
+      <p>The one promising pocket from our earlier backtest — bets priced 60¢–80¢ — came in at <b>68.5% winners against 69.7% needed</b>. Slightly worse than the price implies. It was a mirage in the old data.</p>
+    </div>
+    <div>
+      <span class="lab">Our trader database</span>
+      <span class="n neu">missed</span>
+      <p>This $3.2M wallet is <b>not in any of our 8,164 harvested traders</b>. Our net only catches leaderboard names and busy markets, so a quiet whale grinding two dozen crypto markets slips straight through.</p>
+    </div>
+  </div>
+
+  <ul class="plain">
+    <li><b>The "get paid to wait" idea survives; the copying idea doesn't.</b> This wallet earns mainly by leaving small offers on the board and being paid to sit there — the side of our thesis that keeps holding up. Worth being straight, though: it also has 28 records of paying to take a price, so it isn't purely one or the other.</li>
+    <li><b>But it doesn't shrink to our size.</b> Roughly 9% on $2.98M over four and a half months is real money. The identical behaviour on a $200 test wallet earns single-digit dollars, and the rebates that help him are below the $1/day payout floor at that scale.</li>
+    <li><b>The risk is the strategy.</b> He's been $216,000 underwater and lost $130,671 in the two days before being called a genius. Anyone copying this needs to be able to sit through that without selling — which is a cash and temperament question, not a coding one.</li>
+    <li><b>Worth fixing:</b> our trader harvester should sweep by <em>market category</em> (all crypto price-threshold markets), not just leaderboards and top-40 volume. That's how we missed a wallet doing $4.9M of volume in plain sight.</li>
+  </ul>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    <p><b>How this was checked.</b> All figures pulled 27 July 2026 from Polymarket's own public endpoints — no login, no account, nothing private. Running profit from <b>user-pnl-api.polymarket.com</b>; open bets and the trade tape from <b>data-api.polymarket.com</b>; account lookup via <b>gamma-api.polymarket.com</b>. Prices for Bitcoin and Ethereum from CoinGecko. Every number on this page was re-derived a second time by an independent check before publishing.</p>
+    <p><b>Two honest limits.</b> Polymarket re-stamps the end of the running-profit line every hour, so the whole-life figure drifts by a few thousand dollars through the day — everything here comes from a single pull at <b>19:58 UTC on 27 July 2026</b>, and the day-to-day shape is what matters, not the last cent. The full record was retrieved (5,162 rows, oldest 9 March, matching the profit line's own start), so the 4,937 order count is complete rather than a sample.</p>
+    <p><b>One correction made before publishing.</b> A first pass put the money-actually-banked figure near $43,000 and described all 20 open bets as "won't fall" bets. The independent re-check found the banked figure is <b>$27,896</b> and that one of the 20 is a "will reach" bet. Both are fixed above.</p>
+    <p><b>Not financial advice, and nothing here was traded.</b> Read-only research. Internal page — not indexed.</p>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var CURVE = [[1773100800, -354.39], [1773187200, -59.19], [1773273600, 383.61], [1773360000, 1269.21], [1773446400, 1564.41], [1773532800, 1523.11], [1773619200, 3118.47], [1773705600, 3992.07], [1773792000, 6242.24], [1773878400, -6221.71], [1773964800, -13797.31], [1774051200, 1737.17], [1774137600, -14342.25], [1774224000, -13562.38], [1774310400, 7006.64], [1774396800, 10456.9], [1774483200, 12800.78], [1774569600, 1487.01], [1774656000, -4147.3], [1774742400, 2357.4], [1774828800, 3652.37], [1774915200, 12473.77], [1775001600, 14509.69], [1775088000, 17008.64], [1775174400, 17052.31], [1775260800, 18168.25], [1775347200, 18175.16], [1775433600, 21155.02], [1775520000, 22816.39], [1775606400, 30822.37], [1775692800, 30853.65], [1775779200, 32152.56], [1775865600, 38935.3], [1775952000, 40489.06], [1776038400, 33447.39], [1776124800, 46782.22], [1776211200, 46011.81], [1776297600, 48859.23], [1776384000, 53735.22], [1776470400, 56429.45], [1776556800, 54156.14], [1776643200, 32026.46], [1776729600, 44380.79], [1776816000, 45946.83], [1776902400, 55615.0], [1776988800, 49364.93], [1777075200, 59561.87], [1777161600, 68623.69], [1777248000, 74312.8], [1777334400, 67792.4], [1777420800, 80997.63], [1777507200, 68410.38], [1777593600, 72809.71], [1777680000, 86124.56], [1777766400, 95054.05], [1777852800, 98369.06], [1777939200, 95984.24], [1778025600, 108022.28], [1778112000, 104766.62], [1778198400, 100857.91], [1778284800, 117861.57], [1778371200, 119983.23], [1778457600, 131787.77], [1778544000, 156437.16], [1778630400, 123211.05], [1778716800, 103413.53], [1778803200, 113338.46], [1778889600, 102376.87], [1778976000, 70083.36], [1779062400, 77349.33], [1779148800, 45582.49], [1779235200, 34111.36], [1779321600, 61216.69], [1779408000, 82048.7], [1779494400, 33791.35], [1779580800, 48034.19], [1779667200, 38728.92], [1779753600, 71434.43], [1779840000, 52005.05], [1779926400, 6181.04], [1780012800, -48353.73], [1780099200, -44981.86], [1780185600, -43068.58], [1780272000, -42901.74], [1780358400, -47325.54], [1780444800, -90039.89], [1780531200, -111619.32], [1780617600, -123027.95], [1780704000, -206204.53], [1780790400, -215969.3], [1780876800, -142771.89], [1780963200, -123087.21], [1781049600, -147466.75], [1781136000, -183439.83], [1781222400, -146050.52], [1781308800, -137187.61], [1781395200, -136870.94], [1781481600, -125470.23], [1781568000, -63354.08], [1781654400, -89764.33], [1781740800, -104978.56], [1781827200, -130275.31], [1781913600, -133139.81], [1782000000, -116457.49], [1782086400, -118918.92], [1782172800, -117003.06], [1782259200, -145074.47], [1782345600, -170799.53], [1782432000, -174964.33], [1782518400, -161432.39], [1782604800, -148774.58], [1782691200, -155147.75], [1782777600, -109910.35], [1782864000, -136109.27], [1782950400, -76537.85], [1783036800, -58546.02], [1783123200, 2210.76], [1783209600, 8029.91], [1783296000, 9452.03], [1783382400, 23727.42], [1783468800, 16275.86], [1783555200, -6249.77], [1783641600, 14276.55], [1783728000, 34971.57], [1783814400, 63213.01], [1783900800, 84645.59], [1783987200, 68246.38], [1784073600, 131864.7], [1784160000, 218245.38], [1784246400, 193674.89], [1784332800, 187906.62], [1784419200, 214078.83], [1784505600, 210481.2], [1784592000, 238030.08], [1784678400, 269455.94], [1784764800, 310382.78], [1784851200, 254966.38], [1784937600, 179711.34], [1785024000, 185414.19], [1785110400, 257009.6], [1785178800, 264697.25]];
+  var cv = document.getElementById('chart'), ctx = cv.getContext('2d');
+  var valEl = document.getElementById('win-val'), rangeEl = document.getElementById('win-range');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.presets button'));
+  var N = CURVE.length, WIN = 30;           // window length in points (~30 days)
+  var start = Math.max(0, Math.min(N-1-WIN, 110));   // default: the window the post used
+  var dragging = false, dragOff = 0;
+  var PAD = {l:8, r:8, t:18, b:26};
+
+  function money(v){
+    var s = (v<0?'−':'+') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
+    return s;
+  }
+  function dayLabel(t){
+    var d = new Date(t*1000);
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+  }
+  function clampStart(s){ return Math.max(0, Math.min(N-1-WIN, s)); }
+
+  function resize(){
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+    cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  function geom(){
+    var r = cv.getBoundingClientRect();
+    var w = r.width - PAD.l - PAD.r, h = r.height - PAD.t - PAD.b;
+    var lo = Infinity, hi = -Infinity;
+    for (var i=0;i<N;i++){ var p=CURVE[i][1]; if(p<lo)lo=p; if(p>hi)hi=p; }
+    var span = (hi-lo)||1; lo -= span*0.08; hi += span*0.08;
+    return {r:r,w:w,h:h,lo:lo,hi:hi,
+      x:function(i){return PAD.l + (i/(N-1))*w;},
+      y:function(p){return PAD.t + (1-(p-lo)/(hi-lo))*h;}};
+  }
+
+  function draw(){
+    var g = geom();
+    ctx.clearRect(0,0,g.r.width,g.r.height);
+
+    // zero line
+    if (g.lo < 0 && g.hi > 0){
+      var zy = g.y(0);
+      ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle='#606982'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(PAD.l,zy); ctx.lineTo(PAD.l+g.w,zy); ctx.stroke(); ctx.restore();
+    }
+
+    // window band (drawn under the line)
+    var xa = g.x(start), xb = g.x(start+WIN);
+    ctx.fillStyle = 'rgba(217,164,65,0.13)';
+    ctx.fillRect(xa, PAD.t, xb-xa, g.h);
+
+    // area under curve
+    ctx.beginPath(); ctx.moveTo(g.x(0), g.y(CURVE[0][1]));
+    for (var i=1;i<N;i++) ctx.lineTo(g.x(i), g.y(CURVE[i][1]));
+    ctx.lineTo(g.x(N-1), PAD.t+g.h); ctx.lineTo(g.x(0), PAD.t+g.h); ctx.closePath();
+    var grd = ctx.createLinearGradient(0,PAD.t,0,PAD.t+g.h);
+    grd.addColorStop(0,'rgba(111,211,166,0.16)'); grd.addColorStop(1,'rgba(111,211,166,0)');
+    ctx.fillStyle = grd; ctx.fill();
+
+    // the line
+    ctx.beginPath(); ctx.moveTo(g.x(0), g.y(CURVE[0][1]));
+    for (var j=1;j<N;j++) ctx.lineTo(g.x(j), g.y(CURVE[j][1]));
+    ctx.strokeStyle = '#6FD3A6'; ctx.lineWidth = 2; ctx.lineJoin='round'; ctx.stroke();
+
+    // window edges
+    ctx.strokeStyle = '#D9A441'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xa,PAD.t); ctx.lineTo(xa,PAD.t+g.h);
+    ctx.moveTo(xb,PAD.t); ctx.lineTo(xb,PAD.t+g.h); ctx.stroke();
+
+    // endpoint dots
+    [[start,'#D9A441'],[start+WIN,'#D9A441']].forEach(function(pair){
+      var idx=pair[0];
+      ctx.beginPath(); ctx.arc(g.x(idx), g.y(CURVE[idx][1]), 4.5, 0, Math.PI*2);
+      ctx.fillStyle='#101320'; ctx.fill();
+      ctx.strokeStyle=pair[1]; ctx.lineWidth=2.5; ctx.stroke();
+    });
+
+    // date ticks
+    ctx.fillStyle='#606982'; ctx.font='11px "IBM Plex Mono",monospace';
+    ctx.textAlign='left';  ctx.fillText(dayLabel(CURVE[0][0]), PAD.l, PAD.t+g.h+18);
+    ctx.textAlign='right'; ctx.fillText(dayLabel(CURVE[N-1][0]), PAD.l+g.w, PAD.t+g.h+18);
+
+    // readout
+    var delta = CURVE[start+WIN][1] - CURVE[start][1];
+    valEl.textContent = money(delta);
+    valEl.className = 'big ' + (delta>=0?'pos':'neg');
+    rangeEl.textContent = dayLabel(CURVE[start][0]) + ' → ' + dayLabel(CURVE[start+WIN][0]);
+  }
+
+  function idxFromX(clientX){
+    var g = geom();
+    var rel = clientX - g.r.left - PAD.l;
+    return Math.round((rel/g.w)*(N-1));
+  }
+  function setStart(s, fromPreset){
+    start = clampStart(s);
+    if (!fromPreset) btns.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+    draw();
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    dragging = true; cv.setPointerCapture(e.pointerId);
+    var i = idxFromX(e.clientX);
+    if (i < start || i > start+WIN) { setStart(i - Math.round(WIN/2)); dragOff = Math.round(WIN/2); }
+    else dragOff = i - start;
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    setStart(idxFromX(e.clientX) - dragOff);
+  });
+  ['pointerup','pointercancel'].forEach(function(ev){
+    cv.addEventListener(ev, function(e){ dragging=false; try{cv.releasePointerCapture(e.pointerId);}catch(_){} });
+  });
+  cv.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft'){ setStart(start-1); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ setStart(start+1); e.preventDefault(); }
+    if(e.key==='Home'){ setStart(0); e.preventDefault(); }
+    if(e.key==='End'){ setStart(N-1-WIN); e.preventDefault(); }
+  });
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(o){o.setAttribute('aria-pressed','false');});
+      b.setAttribute('aria-pressed','true');
+      setStart(parseInt(b.dataset.start,10), true);
+    });
+  });
+
+  window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  resize();
+})();
+</script>
+</body>
+</html>
